@@ -4,3 +4,11 @@ main: com.aetherium.grietas.AetheriumGrietasPlugin
 api-version: '1.21'
 authors: [AETHERIUM]
 description: Grietas interdimensionales de una hora, encuentros, jefes y clasificación.
+commands:
+  grieta:
+    description: Administra el ciclo de vida de las Grietas.
+    usage: /grieta open|complete|info|ranking
+permissions:
+  aetherium.rifts.admin:
+    description: Permite administrar las Grietas.
+    default: op
