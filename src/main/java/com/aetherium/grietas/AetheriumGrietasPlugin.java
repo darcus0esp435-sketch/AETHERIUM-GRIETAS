@@ -12,7 +12,7 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
         rifts.load();
         getServer().getScheduler().runTaskTimer(this, rifts::expire, 20L, 20L);
         getCommand("grieta").setExecutor(this::onRiftCommand);
-        getLogger().info("AETHERIUM-GRIETAS 0.1.0 habilitado. Duración de Grieta: 1 hora.");
+        getLogger().info("AETHERIUM-GRIETAS 0.2.0 habilitado. Duración de Grieta: 1 hora.");
     }
 
     @Override public void onDisable() { if (rifts != null) rifts.save(); }
