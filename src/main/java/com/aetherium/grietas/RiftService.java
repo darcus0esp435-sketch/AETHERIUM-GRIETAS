@@ -35,7 +35,7 @@ public final class RiftService {
             try {
                 State state = State.valueOf(s.getString("state", "OPEN"));
                 AdventurerTier tier = AdventurerTier.fromId(s.getString("required-tier", "F"));
-                Rift r = new Rift(id, s.getString("world", ""), s.getString("origin-world", s.getString("world", "")), s.getLong("opened-at"),
+                Rift r = new Rift(id, s.getString("world", ""), s.getString("origin-world", ""), s.getLong("opened-at"),
                         s.getLong("closes-at"), state, tier);
                 rifts.put(id, r);
                 ConfigurationSection ranking = s.getConfigurationSection("scores");
