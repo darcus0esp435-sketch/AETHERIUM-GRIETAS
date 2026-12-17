@@ -40,7 +40,8 @@ public final class RiftPortalCoordinator {
     /** Rebuild temporary portal registrations for active expeditions after a plugin/server restart. */
     public void restoreActive() {
         for (RiftService.Rift rift : rifts.all()) {
-            if (rift.state() == RiftService.State.OPEN && System.currentTimeMillis() < rift.closesAt()) {
+            if (rift.state() == RiftService.State.OPEN && System.currentTimeMillis() < rift.closesAt()
+                    && rift.originWorld() != null && !rift.originWorld().isBlank()) {
                 portals.openTemporary(rift.id(), rift.originWorld(), rift.world());
             } else {
                 portals.closeTemporary(rift.id());
