@@ -19,7 +19,7 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
             catch (IllegalStateException ex) { getLogger().fine("Sincronización de portales pendiente: "+ex.getMessage()); }
         },20L,20L*30L);
         getCommand("grieta").setExecutor(this::onRiftCommand);
-        getLogger().info("AETHERIUM-GRIETAS 0.3.2 habilitado. Duración de Grieta: 1 hora.");
+        getLogger().info("AETHERIUM-GRIETAS 0.3.3 habilitado. Duración de Grieta: 1 hora.");
     }
     @Override public void onDisable(){if(participation!=null)participation.save();if(rifts!=null)rifts.save();}
     public RiftService rifts(){return rifts;}
