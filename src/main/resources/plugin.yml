@@ -1,5 +1,5 @@
 name: AETHERIUM-GRIETAS
-version: 0.3.3
+version: 0.3.4
 main: com.aetherium.grietas.AetheriumGrietasPlugin
 api-version: '1.21'
 softdepend: [AETHERIUM-PORTALES-DEL-MUNDO, AETHERIUM-CHARACTERS]
