@@ -1,13 +1,13 @@
 name: AETHERIUM-GRIETAS
-version: 0.3.1
+version: 0.3.2
 main: com.aetherium.grietas.AetheriumGrietasPlugin
 api-version: '1.21'
 authors: [AETHERIUM]
-description: Grietas interdimensionales de una hora, encuentros, jefes y clasificación.
+description: Grietas interdimensionales de una hora con participantes persistentes, encuentros y clasificación.
 commands:
   grieta:
     description: Administra el ciclo de vida de las Grietas.
-    usage: /grieta open|complete|info|ranking
+    usage: /grieta open|complete|info|ranking|participants
 permissions:
   aetherium.rifts.admin:
     description: Permite administrar las Grietas.
