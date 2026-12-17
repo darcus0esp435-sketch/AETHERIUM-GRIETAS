@@ -8,12 +8,12 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
     private RiftService rifts;
     private RiftParticipationService participation;
     @Override public void onEnable(){
-        rifts=new RiftService(this);rifts.load();participation=new RiftParticipationService(this,rifts);
+        rifts=new RiftService(this);rifts.load();participation=new RiftParticipationService(this,rifts);participation.load();
         getServer().getScheduler().runTaskTimer(this,rifts::expire,20L,20L);
         getCommand("grieta").setExecutor(this::onRiftCommand);
         getLogger().info("AETHERIUM-GRIETAS 0.3.1 habilitado. Duración de Grieta: 1 hora.");
     }
-    @Override public void onDisable(){if(rifts!=null)rifts.save();}
+    @Override public void onDisable(){if(participation!=null)participation.save();if(rifts!=null)rifts.save();}
     public RiftService rifts(){return rifts;}
     public RiftParticipationService participation(){return participation;}
 
