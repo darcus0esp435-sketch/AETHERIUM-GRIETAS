@@ -98,7 +98,8 @@ public final class RiftService {
 
     public synchronized boolean canEnter(String riftId, AdventurerTier playerTier) {
         Rift r = rifts.get(riftId);
-        return r != null && r.state() == State.OPEN && playerTier != null && playerTier.isAtLeast(r.requiredTier());
+        return r != null && r.state() == State.OPEN && System.currentTimeMillis() < r.closesAt()
+                && playerTier != null && playerTier.isAtLeast(r.requiredTier());
     }
 
     public synchronized Optional<Rift> find(String id) { return Optional.ofNullable(rifts.get(id)); }
