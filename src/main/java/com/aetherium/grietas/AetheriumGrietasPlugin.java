@@ -11,6 +11,7 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
     private RiftPortalCoordinator portalCoordinator;
     private BukkitAdventurerRankProvider rankProvider;
     private RiftPortalAnchorStore anchors;
+    private RiftFieldBroadcaster fieldBroadcaster;
 
     @Override public void onEnable() {
         rifts = new RiftService(this);
@@ -21,23 +22,35 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
         rankProvider = new BukkitAdventurerRankProvider();
         anchors = new RiftPortalAnchorStore(this);
         anchors.load();
+        fieldBroadcaster = new RiftFieldBroadcaster(this, anchors);
         getServer().getPluginManager().registerEvents(
                 new RiftPortalEntryListener(rifts, participation, anchors, rankProvider), this);
+        getServer().getPluginManager().registerEvents(
+                new RiftFieldSyncListener(this, fieldBroadcaster), this);
         try {
             portalCoordinator.restoreActive();
         } catch (IllegalStateException ex) {
             getLogger().warning("Portales no disponible al iniciar; se reintentará: " + ex.getMessage());
         }
+        getServer().getScheduler().runTask(this, () -> {
+            for (Player player : getServer().getOnlinePlayers()) fieldBroadcaster.sync(player);
+        });
         getServer().getScheduler().runTaskTimer(this, () -> {
             rifts.expire();
-            try {
-                for (var rift : rifts.all()) portalCoordinator.synchronizeExpiration(rift.id());
-            } catch (IllegalStateException ex) {
-                getLogger().fine("Sincronización de portales pendiente: " + ex.getMessage());
+            for (var rift : rifts.all()) {
+                try {
+                    portalCoordinator.synchronizeExpiration(rift.id());
+                } catch (IllegalStateException ex) {
+                    getLogger().fine("Sincronización de portales pendiente: " + ex.getMessage());
+                }
+                if (rift.state() != RiftService.State.OPEN) {
+                    anchors.find(rift.id()).ifPresent(anchor -> fieldBroadcaster.broadcast(anchor, false));
+                    anchors.remove(rift.id());
+                }
             }
         }, 20L, 20L * 30L);
         getCommand("grieta").setExecutor(this::onRiftCommand);
-        getLogger().info("AETHERIUM-GRIETAS 0.3.5 habilitado. Portales físicos activos; duración de Grieta: 1 hora.");
+        getLogger().info("AETHERIUM-GRIETAS 0.3.6 habilitado. Campos físicos sincronizados con VISUALS.");
     }
 
     @Override public void onDisable() {
@@ -93,6 +106,7 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
                 var a = anchors.set(args[1], player.getWorld().getName(),
                         player.getLocation().getX(), player.getLocation().getY(),
                         player.getLocation().getZ(), radius);
+                fieldBroadcaster.broadcast(a, true);
                 sender.sendMessage("§aCampo dimensional anclado para §e" + a.riftId()
                         + " §aen §e" + a.world() + " §7(radio " + a.radius() + ").");
             } catch (IllegalArgumentException ex) {
@@ -102,6 +116,8 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
         }
 
         if (args.length == 2 && args[0].equalsIgnoreCase("unanchor")) {
+            var old = anchors.find(args[1]);
+            old.ifPresent(anchor -> fieldBroadcaster.broadcast(anchor, false));
             boolean removed = anchors.remove(args[1]);
             sender.sendMessage(removed ? "§aAncla eliminada para §e" + args[1] + "§a."
                     : "§eEsa Grieta no tiene un ancla registrada.");
@@ -121,6 +137,7 @@ public final class AetheriumGrietasPlugin extends JavaPlugin {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("complete")) {
             portalCoordinator.complete(args[1]);
+            anchors.find(args[1]).ifPresent(anchor -> fieldBroadcaster.broadcast(anchor, false));
             anchors.remove(args[1]);
             sender.sendMessage("§aGrieta completada y portal temporal cerrado: §e" + args[1]);
             return true;
