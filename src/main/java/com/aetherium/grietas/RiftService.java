@@ -10,7 +10,7 @@ import java.util.*;
 
 public final class RiftService {
     public enum State { OPEN, COMPLETED, EXPIRED }
-    public record Rift(String id, String world, long openedAt, long closesAt, State state) {}
+    public record Rift(String id, String world, long openedAt, long closesAt, State state, AdventurerTier requiredTier) {}
 
     private static final long LIFETIME_MS = 3_600_000L;
     private final JavaPlugin plugin;
@@ -34,8 +34,9 @@ public final class RiftService {
             if (s == null) continue;
             try {
                 State state = State.valueOf(s.getString("state", "OPEN"));
+                AdventurerTier tier = AdventurerTier.fromId(s.getString("required-tier", "F"));
                 Rift r = new Rift(id, s.getString("world", ""), s.getLong("opened-at"),
-                        s.getLong("closes-at"), state);
+                        s.getLong("closes-at"), state, tier);
                 rifts.put(id, r);
                 ConfigurationSection ranking = s.getConfigurationSection("scores");
                 if (ranking != null) {
@@ -50,11 +51,13 @@ public final class RiftService {
         expire();
     }
 
-    public synchronized Rift open(String id, String world) {
+    public synchronized Rift open(String id, String world) { return open(id, world, AdventurerTier.F); }
+
+    public synchronized Rift open(String id, String world, AdventurerTier requiredTier) {
         if (id == null || !id.matches("[a-z0-9_.:-]{2,96}") || world == null || world.isBlank())
             throw new IllegalArgumentException("ID y mundo válidos son obligatorios.");
         long now = System.currentTimeMillis();
-        Rift r = new Rift(id, world, now, now + LIFETIME_MS, State.OPEN);
+        Rift r = new Rift(id, world, now, now + LIFETIME_MS, State.OPEN, Objects.requireNonNull(requiredTier));
         rifts.put(id, r);
         scores.put(id, new HashMap<>());
         save();
@@ -77,7 +80,7 @@ public final class RiftService {
     public synchronized void complete(String id) {
         Rift r = rifts.get(id);
         if (r == null || r.state() != State.OPEN) return;
-        rifts.put(id, new Rift(id, r.world(), r.openedAt(), r.closesAt(), State.COMPLETED));
+        rifts.put(id, new Rift(id, r.world(), r.openedAt(), r.closesAt(), State.COMPLETED, r.requiredTier()));
         save();
     }
 
@@ -86,11 +89,16 @@ public final class RiftService {
         boolean changed = false;
         for (Rift r : new ArrayList<>(rifts.values())) {
             if (r.state() == State.OPEN && now >= r.closesAt()) {
-                rifts.put(r.id(), new Rift(r.id(), r.world(), r.openedAt(), r.closesAt(), State.EXPIRED));
+                rifts.put(r.id(), new Rift(r.id(), r.world(), r.openedAt(), r.closesAt(), State.EXPIRED, r.requiredTier()));
                 changed = true;
             }
         }
         if (changed) save();
+    }
+
+    public synchronized boolean canEnter(String riftId, AdventurerTier playerTier) {
+        Rift r = rifts.get(riftId);
+        return r != null && r.state() == State.OPEN && playerTier != null && playerTier.isAtLeast(r.requiredTier());
     }
 
     public synchronized Optional<Rift> find(String id) { return Optional.ofNullable(rifts.get(id)); }
@@ -102,7 +110,7 @@ public final class RiftService {
             y.set(p + ".world", r.world());
             y.set(p + ".opened-at", r.openedAt());
             y.set(p + ".closes-at", r.closesAt());
-            y.set(p + ".state", r.state().name());
+            y.set(p + ".state", r.state().name()); y.set(p + ".required-tier", r.requiredTier().name());
             for (var e : scores.getOrDefault(r.id(), Map.of()).entrySet())
                 y.set(p + ".scores." + e.getKey(), e.getValue());
         }
