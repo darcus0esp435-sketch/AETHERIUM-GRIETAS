@@ -1,0 +1,6 @@
+name: AETHERIUM-GRIETAS
+version: 0.1.0
+main: com.aetherium.grietas.AetheriumGrietasPlugin
+api-version: '1.21'
+authors: [AETHERIUM]
+description: Grietas interdimensionales de una hora, encuentros, jefes y clasificación.
