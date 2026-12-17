@@ -105,6 +105,7 @@ public final class RiftService {
     }
 
     public synchronized Optional<Rift> find(String id) { return Optional.ofNullable(rifts.get(id)); }
+    public synchronized Collection<Rift> all() { return List.copyOf(rifts.values()); }
 
     public synchronized void save() {
         YamlConfiguration y = new YamlConfiguration();
