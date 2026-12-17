@@ -47,11 +47,12 @@ public final class RiftParticipationService {
         if (found.isEmpty() || found.get().state() != RiftService.State.OPEN
                 || System.currentTimeMillis() >= found.get().closesAt()) return JoinResult.CLOSED;
         if (authoritativeTier == null || !rifts.canEnter(riftId, authoritativeTier)) return JoinResult.TIER_TOO_LOW;
-        Set<UUID> joined = participants.computeIfAbsent(riftId, k -> new HashSet<>());
-        if (joined.contains(player.getUniqueId())) return JoinResult.ALREADY_JOINED;
         var world = Bukkit.getWorld(found.get().world());
         if (world == null) return JoinResult.WORLD_UNAVAILABLE;
+        Set<UUID> joined = participants.computeIfAbsent(riftId, k -> new HashSet<>());
+        boolean alreadyJoined = joined.contains(player.getUniqueId());
         if (!player.teleport(world.getSpawnLocation())) return JoinResult.TELEPORT_FAILED;
+        if (alreadyJoined) return JoinResult.ALREADY_JOINED;
         joined.add(player.getUniqueId());
         save();
         return JoinResult.JOINED;
