@@ -2,6 +2,7 @@ name: AETHERIUM-GRIETAS
 version: 0.3.2
 main: com.aetherium.grietas.AetheriumGrietasPlugin
 api-version: '1.21'
+softdepend: [AETHERIUM-PORTALES-DEL-MUNDO]
 authors: [AETHERIUM]
 description: Grietas interdimensionales de una hora con participantes persistentes, encuentros y clasificación.
 commands:
