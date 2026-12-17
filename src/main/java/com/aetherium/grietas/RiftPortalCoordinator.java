@@ -22,7 +22,7 @@ public final class RiftPortalCoordinator {
 
     public RiftService.Rift open(String id, String originWorld, String riftWorld,
                                 AdventurerTier minimumTier) {
-        RiftService.Rift created = rifts.open(id, riftWorld, minimumTier);
+        RiftService.Rift created = rifts.open(id, originWorld, riftWorld, minimumTier);
         try {
             portals.openTemporary(id, originWorld, riftWorld);
             return created;
@@ -35,6 +35,17 @@ public final class RiftPortalCoordinator {
     public void complete(String id) {
         rifts.complete(id);
         portals.closeTemporary(id);
+    }
+
+    /** Rebuild temporary portal registrations for active expeditions after a plugin/server restart. */
+    public void restoreActive() {
+        for (RiftService.Rift rift : rifts.all()) {
+            if (rift.state() == RiftService.State.OPEN && System.currentTimeMillis() < rift.closesAt()) {
+                portals.openTemporary(rift.id(), rift.originWorld(), rift.world());
+            } else {
+                portals.closeTemporary(rift.id());
+            }
+        }
     }
 
     /** Call from the existing low-frequency maintenance task for each known rift ID. */
