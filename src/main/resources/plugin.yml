@@ -1,7 +1,7 @@
 name: AETHERIUM-GRIETAS
 version: 0.3.6
 main: com.aetherium.grietas.AetheriumGrietasPlugin
-api-version: '1.21'
+api-version: '26.4.1'
 softdepend: [AETHERIUM-PORTALES-DEL-MUNDO, AETHERIUM-CHARACTERS]
 authors: [AETHERIUM]
 description: Grietas interdimensionales de una hora con campos físicos sincronizados con el cliente Fabric.
