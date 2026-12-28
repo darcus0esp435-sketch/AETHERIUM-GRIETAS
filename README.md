@@ -1,6 +1,6 @@
 # AETHERIUM-GRIETAS
 
-Plugin Paper 1.21.4 / Java 21 para mazmorras interdimensionales temporales de AETHERIUM.
+Plugin Paper 26.4.1 / Java 25 para mazmorras interdimensionales temporales de AETHERIUM.
 
 ## Reglas
 - Las mazmorras temporales se llaman oficialmente **Grietas**.
